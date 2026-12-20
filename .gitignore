@@ -1,0 +1,43 @@
+# macOS 文件元数据
+.DS_Store
+._*
+.AppleDouble/
+
+# 本地开发缓存与测试输出
+node_modules/
+.cache/
+coverage/
+/test-results/
+/playwright-report/
+*.log
+
+# Xcode 与 SwiftPM，保留共享方案和 Package.resolved
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+*.xcarchive/
+.build/
+.swiftpm/configuration/
+/build/
+
+# 本地配置、凭据和签名材料
+.env
+.env.*
+!.env.example
+!.env.sample
+*.local.xcconfig
+Secrets.xcconfig
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.provisionprofile
+
+# Orbit 私人数据、知识库、健康记录、附件及备份
+/.orbit-local/
+/private-data/
+/backups/
+/exports/
+orbit-work.json
+orbit-work (*).json

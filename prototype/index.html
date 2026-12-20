@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Orbit · 轨迹</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#252831;font:14px/1.65 -apple-system,BlinkMacSystemFont,sans-serif;display:flex;height:100vh;background:#fcfcfd;--a:#5956ba}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #dedfe6;background:white;padding:7px 12px;border-radius:9px}button{cursor:pointer}button:hover,.sel{background:#ebeafa;color:var(--a)}button{transition:background .15s}nav{width:205px;flex:none;background:#f2f3f6;padding:26px 15px;display:flex;flex-direction:column;border-right:1px solid #e6e7eb}nav button,.flat{background:none;border:none;text-align:left}nav button{display:flex;align-items:center;gap:13px;padding:9px 14px;margin:2px 0}nav b{font-size:20px;line-height:1;width:21px;text-align:center;font-weight:400}nav small{margin:24px 14px 6px}.brand{font-size:23px;letter-spacing:-1px;font-weight:650;margin:0 12px 20px;display:flex;align-items:center;gap:12px}.logo{width:29px;height:29px;border-radius:50%;background:var(--a);position:relative}.logo:after{content:'';position:absolute;inset:7px -6px;border:1px solid white;box-shadow:0 0 0 1px var(--a);border-radius:50%;transform:rotate(-35deg)}
+main{flex:1;min-width:0;overflow:auto}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:12px 4%;border-bottom:1px solid #ececf1;background:white}article{max-width:1170px;margin:auto;padding:30px 5% 60px}small,.muted{color:#737784;font-size:13px}.push{margin-left:auto}.primary{background:var(--a);color:white;border-color:transparent}h1,h2,p{margin:0 0 14px}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:18px 0}.card,dialog,aside{border:1px solid #e3e5eb;background:white;border-radius:15px;padding:20px}.line{padding:12px 0;border-bottom:1px solid #eeeef2}.line:last-child{border:0}.metric{flex:1;min-width:105px;text-align:left;border:0;background:#f7f8fb;padding:14px}.metric strong{font-size:21px;display:block}.art{display:block;width:100%;border-radius:9px;margin-bottom:12px}.check{accent-color:var(--a);width:17px;height:17px}progress{accent-color:var(--a);width:100%;height:8px}aside{width:340px;overflow:auto;border-radius:0;flex:none}dialog{width:min(480px,95vw);box-shadow:0 20px 90px #18182b22}dialog::backdrop{background:#16192b30}input:not([type=checkbox]),textarea,select{width:100%;margin:6px 0 14px}textarea{resize:vertical;min-height:100px}.copy{white-space:pre-wrap;overflow-wrap:anywhere}.chat{background:#f3f3fa;padding:15px;border-radius:13px;margin:14px 0}.bars{display:flex;align-items:end;height:155px;gap:8px}.bars div{flex:1;text-align:center;background:#e9e8fb;border-radius:6px 6px 0 0;font-size:12px}
+@media(max-width:1100px){aside{position:fixed;right:0;top:0;bottom:0;box-shadow:-12px 0 40px #25283112}nav{width:165px}}@media(max-width:760px){nav{width:62px;padding:16px 5px}nav span,nav small{display:none}.hero svg{opacity:.3}.hero{padding:18px}}
+
+nav{overflow:auto}h1{font-size:23px}h2{font-size:16px}
+.list{margin-top:10px;padding:4px 20px}
+.entry,.panelTitle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px}
+.entry{border-radius:0;border-bottom:1px solid #eeeef2}
+.entry:last-child{border:0}
+.entry strong{font-weight:450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry small{flex:none}
+.panelTitle{font-size:16px;font-weight:600;padding:0 0 12px}
+.panelTitle small{font-weight:400}
+.done{text-decoration:line-through;color:#818491}
+.water{display:flex;gap:4px;margin:10px 0 22px;align-items:end}
+.water div{text-align:center;flex:1}
+.water i{display:block;width:54%;margin:4px auto;background:#c3c5ee;border-radius:4px 4px 0 0}
+.water div:last-child i{background:var(--a)}
+.water small{font-size:11px}
+.panel .grid{margin:0;gap:6px}
+.panel .grid button{padding:4px}
+@media(max-width:970px){.board{grid-template-columns:minmax(0,1fr)}}
+</style><link rel="stylesheet" href="layout.css">
+<nav></nav><main></main><dialog></dialog>
+<script>
+const attr=s=>esc(s).replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const titles={0:'首页',6:'工作台',7:'日志记录',9:'项目任务',2:'知识库',3:'设计空间',4:'健康中心',11:'生活',13:'设置'}
+const icons={0:'⌂',6:'⊞',7:'▤',9:'▦',2:'▥',3:'▧',4:'♡',11:'◇',13:'⚙'}
+const now=new Date(), day=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})
+const quotes=[['千里之行，始于足下。','老子 · 道德经'],['学而时习之，不亦说乎？','孔子 · 论语'],['不积跬步，无以至千里。','荀子 · 劝学'],['纸上得来终觉浅，绝知此事要躬行。','陆游 · 冬夜读书示子聿']]
+let page=0,q=now.getDate()%4,favs=new Set(),water=[250,350,250],rest=[2,4],sleep=null,idx=0,filter='全部',chat=[],timers=[50,60,20]
+let tasks=[['09:30','整理设计评审反馈',true],['11:00','梳理首页信息层级',false],['14:30','评审 Orbit 侧栏方案',false],['16:00','收集三组海报参考',false]]
+let notes=[['为什么选择侧栏导航？','Orbit · 设计决策','侧栏为知识库、项目与健康提供稳定入口。\n\n在宽屏 Mac 上，侧栏可以保留页面上下文，方便在设计参考与任务之间切换。窗口变窄时收起文字。'],['首页与工作台的分工','Orbit · 信息架构','首页快速输入，工作台查看内容与项目进度。'],['海报中的留白','视觉设计','先确定视觉重心，再用留白分隔标题和辅助信息。']]
+let art=[['流动的秩序','海报','重复曲线建立节奏'],['日落研究','配色','暖色背景衬托深色主体'],['Editorial 03','排版','大字号与细网格形成对比']]
+const btn=(t,a,c='')=>'<button type="button" class="'+c+'" onclick="'+a+'">'+t+'</button>',go=i=>{positions[page]=$('main').scrollTop;page=i;render();$('main').scrollTop=positions[i]||0}
+const positions={}
+function modal(title,html){let d=$('dialog');d.innerHTML='<div class="row"><h2>'+title+'</h2>'+btn('关闭','closeBox()','push flat')+'</div>'+html;d.showModal()}
+function closeBox(){$('dialog').close()}
+const links=[0,6,7,9,2,3,4,11,13]
+function render(){
+ const old=$('.full .weekGrid')
+ const previous=old&&old.dataset.range
+ const scroll=old?.scrollTop
+ $('nav').innerHTML='<div class="brand"><i class="logo"></i><span>Orbit</span></div>'+links.map(i=>
+ (i===13?'<div style="flex:1"></div>':'')+({7:'<small>工作空间</small>',4:'<small>个人</small>'}[i]||'')+
+ '<button title="'+titles[i]+'" aria-label="'+titles[i]+'" class="'+(page===i?'sel':'')+'" onclick="go('+i+')"><b>'+icons[i]+'</b><span>'+titles[i]+'</span></button>').join('')+'<small>交互原型 · 示例数据</small>'
+ $('main').dataset.page=page
+ $('main').innerHTML='<header><strong>'+titles[page]+'</strong>'+btn('⌕　搜索　⌘ K','searchBox()','push flat')+btn('快捷面板','quickMenu()','flat')+'<small>'+day+'</small></header><article>'+pages[page]()+'</article>'
+ const timeline=$('.full .weekGrid')
+ if(timeline){
+  const first=timeline.querySelector('.chip,.eventLine')
+  const focus=first?.parentElement||timeline.querySelector('[data-time="09:00"]')
+  timeline.scrollTop=previous===timeline.dataset.range?scroll:Math.max(0,(focus?.offsetTop||0)-128)
+ }
+}
+let draft='',statusText='',kind='想法'
+const recent=[
+ {task:2,title:tasks[2][1],type:'待办 · 今天 10:30'},
+ {i:2,title:notes[2][0],type:'想法 · 昨天 18:07'},
+ {task:3,title:tasks[3][1],type:'待办 · 昨天 09:15'}
+]
+const journals=[['今天 · 午后','沿河散步','拍了几张桥下的倒影，准备把水面的灰蓝和橙色路灯做成一组配色。'],['昨天 · 晚上','读书摘记','重新翻了几页版式设计，周末想试着用同一组照片做三种排版。']]
+function rows(items){
+ return items.map(r=>btn('<strong>'+esc(r.title)+'</strong><small>'+esc(r.type)+'</small>',r.i==null?'showTask('+r.task+')':'openNote('+r.i+')','flat entry')).join('')
+}
+function home(){
+ const lines=['M5 5H39V31H5ZM22 5V31','M2 31L21 3L40 31ZM2 31H46','M3 3V34M12 6H43M12 17H36M12 28H43']
+ const tiles=recent.slice(0,3).map((r,k)=>btn(
+  '<span>0'+(k+1)+'</span><strong class="clip">'+esc(r.title)+'</strong><svg viewBox="0 0 48 37" stroke="currentColor" fill="none" stroke-width="1.35"><path d="'+lines[k]+'"/></svg><small class="clip">'+esc(r.type)+'</small>',
+  r.i==null?'showTask('+r.task+')':'openNote('+r.i+')','flat')).join('')
+ return `<div class="landing">
+ <section class="quote"><div class="row"><small class="label">每日一言</small>${btn(favs.has(q)?'♥ 已收藏':'♡ 收藏','favorite()','push flat')}${btn('↻ 换一句','q=(q+1)%quotes.length;render()','flat')}</div>
+ <h1>${quotes[q][0]}</h1><small>—— ${quotes[q][1]}</small></section>
+ <section class="capture"><h2>今天，想记下什么？</h2>
+ <form onsubmit="event.preventDefault();saveQuick()"><div class="writeLine">
+ <input aria-label="快速记录" name="entry" placeholder="${{'AI 助手':'问问知识库，例如：侧栏导航','待办':'写下今天要做的事','链接':'粘贴网页链接','想法':'一个想法、一条待办，或是一个链接…'}[kind]}" required oninput="draft=this.value" value="${attr(draft)}">
+ <button aria-label="${kind==='AI 助手'?'发送':'保存'}" title="回车提交" class="send">→</button></div>
+ <div class="kinds">${['想法','待办','链接','AI 助手'].map(t=>btn(t,'changeType(this)',kind===t?'sel':'flat')).join('')}</div></form>
+ <small role="status">${statusText}</small>${kind==='AI 助手'?assistant():''}</section>
+ <section class="archive"><div class="row"><h2>最近记录</h2>${btn('全部记录 →','go(7)','push flat')}</div><div class="trio">${tiles}</div></section></div>`
+}
+function changeType(el){kind=el.textContent;statusText='';render();$('[name=entry]').focus()}
+function saveQuick(){
+ const title=draft.trim()
+ if(!title)return
+ if(kind==='链接'&&!/^https?:\/\/\S+$/i.test(title)){statusText='请输入以 https:// 或 http:// 开头的链接';render();return}
+ draft=''
+ if(kind==='AI 助手'){ask(title);return}
+ let i=null,task=null
+ if(kind==='待办'){task=tasks.push(['待定',title,false,0,'个人'])-1;statusText='已加入今天的项目任务'}
+ else{i=notes.push([title.slice(0,32),kind,title])-1;statusText='已保存至日志记录与知识库'}
+ recent.unshift({i,task,title,type:kind+' · '+new Date().toTimeString().slice(0,5)})
+ render();$('[name=entry]').focus()
+}
+function panel(i,body){
+ return '<section data-id="'+i+'" class="card panel">'+btn(titles[i]+'<small>查看全部　↗</small>','go('+i+')','flat panelTitle')+body+'</section>'
+}
+function desk(){
+ const latest=notes.map((n,i)=>({i,title:n[0],type:tags[i]?'# '+tags[i].split(' ').join('   # '):n[1]})).reverse().slice(0,3)
+ return '<div class="board">'+panel(9,calendar(true))+
+ panel(7,rows(recent.slice(0,3)))+panel(2,rows(latest))+
+ panel(3,gallery(true))+panel(4,healthPreview())+panel(11,lifePreview())+'</div>'
+}
+function healthPreview(){
+ const amounts=[550,800,650,1000,750,950,water.reduce((a,b)=>a+b,0)]
+ return '<small>近七日饮水 · ml</small><div class="water">'+amounts.map((v,i)=>'<div><small>'+v+'</small><i style="height:'+Math.round(76*v/Math.max(...amounts))+'px"></i><small>'+(i===6?'今天':stamp(i-6).getDate()+'日')+'</small></div>').join('')+'</div><div class="row">'+btn('＋ 饮水','drink()')+btn('起身 '+rest[0]+' · 远眺 '+rest[1],'remind()','flat')+btn(sleep?'睡眠 '+Math.floor(sleep.min/60)+'时'+sleep.min%60+'分':'记录睡眠','sleepForm(nights.findIndex(n=>n.wake===dateCode(now)))','flat')+'</div>'
+}
+function lifePreview(limit=2){
+ return journals.slice(0,limit).map(([date,title,body])=>'<div class="line copy"><small>'+date+'</small><br><strong>'+esc(title)+'</strong><div>'+esc(body)+'</div></div>').join('')
+}
+function favorite(){favs.has(q)?favs.delete(q):favs.add(q);render()}
+function openNote(i){noteFilter='';idx=i;go(2);$('main').scrollTop=0}
+function poster(i){if(i===3)return mapPoster();if(art[i][3])return '<img class="art" style="max-height:270px;object-fit:contain" src="'+art[i][3]+'">';return '<svg class="art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 165"><rect width="300" height="165" fill="'+['#242443','#f6c2a2','#d9e3ce'][i]+'"/>'+[Array.from({length:19},(_,k)=>'<ellipse cx="150" cy="82" rx="'+(44+k*4)+'" ry="45" transform="rotate('+k*6+' 150 82)" stroke="#b7b5fe" fill="none"/>').join(''),'<circle cx="175" cy="80" r="62" fill="#ec6948"/><path d="M0 85 Q60 150 190 110 T300 70 V165 H0" fill="#483658"/>','<text x="22" y="116" font-size="132" font-family="Georgia">Aa</text><path d="M0 116H300M0 40H300M210 0V165" stroke="#47553c"/><text x="224" y="104">03 / 12</text>'][i]+'</svg>'}
+function gallery(all=false){
+ const ids=art.map((a,i)=>i).reverse().filter(i=>all||filter==='全部'||art[i][1]===filter)
+ return '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+ids.slice(0,all?3:ids.length).map(i=>btn(poster(i)+'<div class="artLabel clip">'+esc(art[i][0])+'</div>','detail('+i+')','flat')).join('')+'</div>'
+}
+function design(){return '<h1>设计空间</h1><label class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();importArt(event.dataTransfer.files)">拖放或选择本地图片<input type="file" accept="image/png,image/jpeg,image/webp" multiple onchange="importArt(this.files)"></label>'+['全部','海报','配色','排版','界面','导入'].map(t=>btn(t,'filter=this.textContent;render()',filter===t?'sel':'flat')).join('')+gallery()}
+function importArt(files){
+ for(const file of files)if(['image/png','image/jpeg','image/webp'].includes(file.type))art.push([file.name,'导入','',URL.createObjectURL(file)])
+ filter='全部';render()
+}
+function metrics(){return '<div class="row">'+['饮水','起身活动','远眺','睡眠'].map((t,i)=>btn(t+'<strong>'+[water.reduce((a,b)=>a+b,0)+' ml',rest[0]+' 次',rest[1]+' 次',sleep?sleep.min/60|0:'待记录'][i]+(i===3&&sleep?'时 '+sleep.min%60+'分':'')+'</strong>',['drink()','remind()','remind()','sleepForm(nights.findIndex(n=>n.wake===dateCode(now)))'][i],'metric')).join('')+'</div>'}
+function config(i){modal('提醒间隔（分钟）','<form onsubmit="event.preventDefault();timers['+i+']=+this.minutes.value;closeBox();render()"><input name="minutes" type="number" min="0" required value="'+timers[i]+'"><p>设为 0 可关闭</p><button>保存</button></form>')}
+function remind(){modal('离屏休息一下',timers.some(Boolean)?'<p>勾选实际完成的事项</p>'+['起身走动','饮水 250 ml','远眺'].map((t,i)=>timers[i]?'<label class="row line"><input type="checkbox" value="'+i+'">'+t+'</label>':'').join('')+btn('确认记录','confirmRest()','primary')+btn('稍后 5 分钟','snoozed=Date.now()+300000;closeBox();render()','flat')+btn('跳过','closeBox()','flat'):'已关闭所有提醒')}
+function confirmRest(){snoozed=0;$('dialog').querySelectorAll(':checked').forEach(el=>el.value==='1'?water.push(250):rest[+el.value/2]++);closeBox();render()}
+function searchBox(){modal('搜索笔记、任务与设计素材','<input autofocus oninput="findItems(this.value)" placeholder="输入关键词"><div id="results"></div>');findItems('')}
+function findItems(t){$('#results').innerHTML=[notes,tasks,art].map((a,k)=>a.map((n,i)=>n.join('').includes(t)?btn(esc(n[k===1?1:0]),'closeBox();'+['openNote('+i+')','showTask('+i+')','detail('+i+')'][k],'flat'):'').join('')).join('')||'未找到结果'}
+document.onkeydown=e=>{if(e.metaKey&&e.shiftKey&&e.key.toLowerCase()==='l'&&!$('dialog').open){e.preventDefault();go(0);$('[name=entry]').focus()}if(e.metaKey&&e.key==='k'&&!$('dialog').open){e.preventDefault();searchBox()}}
+</script>
+<script src="calendar.js"></script>
+<script src="health.js"></script>
+<script src="modules.js"></script>
+<script src="examples.js"></script>
+<script>render()</script></html>
